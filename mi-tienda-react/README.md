@@ -38,7 +38,7 @@ node -v
 Las carpetas `node_modules` no se suben al repositorio, así que después de clonar hay que instalar todo:
 
 ```powershell
-npm install
+npm ci
 ```
 
 > En PowerShell puede que tengas que usar `npm.cmd` en vez de `npm`, si tu configuración de ejecución de scripts está restringida.
@@ -51,7 +51,7 @@ npm test
 
 Eso levanta Karma en Chrome headless y al final tira algo como:
 ```
-TOTAL: 58 SUCCESS
+TOTAL: 87 SUCCESS
 ```
 
 Para ver los tests corriendo en el Chrome normal, en `karma.conf.cjs` cambia:
@@ -62,58 +62,26 @@ singleRun: false,
 
 ## Qué se está probando
 
-| # | Tipo | Qué revisa | Archivo |
-|---|------|-----------|---------|
-| 1 | Render | Muestra el nombre y la descripción del producto | `src/ProductoCard.test.js` |
-| 2 | Render | Muestra el precio con formato de moneda | `src/ProductoCard.test.js` |
-| 3 | Render | Muestra el nombre de la tienda | `src/Navbar.test.js` |
-| 4 | Render | Muestra los links de Inicio y Productos | `src/Navbar.test.js` |
-| 5 | Render | Muestra el carrito en `(0)` cuando está vacío | `src/Navbar.test.js` |
-| 6 | Props | Deshabilita el botón cuando el stock es 0 | `src/ProductoCard.test.js` |
-| 7 | Props | Muestra el precio tachado si el producto está en oferta | `src/ProductoCard.test.js` |
-| 8 | Estado | El carrito sube contador y total al agregar un producto | `src/CarritoProvider.test.js` |
-| 9 | Estado | Suma la cantidad si se agrega el mismo producto de nuevo | `src/CarritoProvider.test.js` |
-| 10 | Evento | El clic en Agregar llama a `onAgregar` con el producto | `src/ProductoCard.test.js` |
-| 11-22 | Servicio | Lógica de `productoService`  | `src/ProductoService.test.js` |
-| 23 | Formulario | Login: correo inválido muestra error y no guarda sesión | `src/Auth.test.js` |
-| 24 | Formulario | Login: contraseña de menos de 6 caracteres bloquea el ingreso | `src/Auth.test.js` |
-| 25 | Formulario | Login: datos válidos guardan la sesión y navegan al inicio | `src/Auth.test.js` |
-| 26 | Formulario | Registro: nombre de menos de 3 caracteres muestra error | `src/Auth.test.js` |
-| 27 | Formulario | Registro: contraseña sin número muestra error | `src/Auth.test.js` |
-| 28 | Formulario | Registro: confirmar contraseña distinta muestra error | `src/Auth.test.js` |
-| 29 | Formulario | Registro: datos válidos registran y navegan al inicio | `src/Auth.test.js` |
-| 30 | Formulario | Contacto: mensaje de menos de 10 caracteres muestra error | `src/Contacto.test.js` |
-| 31 | Formulario | Contacto: envío válido muestra éxito y limpia el formulario | `src/Contacto.test.js` |
-| 32 | Vista | Checkout: carrito vacío muestra mensaje | `src/Checkout.test.js` |
-| 33 | Formulario | Checkout: formulario incompleto muestra error y no navega | `src/Checkout.test.js` |
-| 34 | Formulario | Checkout: la calle es obligatoria aunque el resto esté completo | `src/Checkout.test.js` |
-| 35 | Flujo | Checkout: datos completos navegan a pago correcto y vacían el carrito | `src/Checkout.test.js` |
-| 36 | Vista | Categorías: lista las 4 categorías | `src/CategoriasOfertas.test.js` |
-| 37 | Filtro | Categoría: muestra solo los productos de esa categoría | `src/CategoriasOfertas.test.js` |
-| 38 | Vista | Categoría inexistente muestra mensaje | `src/CategoriasOfertas.test.js` |
-| 39 | Filtro | Ofertas: muestra solo los productos en oferta | `src/CategoriasOfertas.test.js` |
-| 40 | Vista | Ofertas: muestra precio de oferta y precio original tachado | `src/CategoriasOfertas.test.js` |
-| 41 | Vista | Ofertas: sin ofertas muestra mensaje | `src/CategoriasOfertas.test.js` |
-| 42 | Ruta | Inicio: muestra el catálogo con 6 productos y el enlace al catálogo completo | `src/App.test.js` |
-| 43 | Ruta | Catálogo: muestra los 14 productos | `src/App.test.js` |
-| 44 | Ruta | Detalle: muestra el producto y lo agrega al carrito | `src/App.test.js` |
-| 45 | Ruta | Detalle: producto inexistente muestra mensaje | `src/App.test.js` |
-| 46 | Ruta | Carrito: vacío muestra mensaje | `src/App.test.js` |
-| 47 | Estado | Carrito: el botón + sube la cantidad | `src/App.test.js` |
-| 48 | Estado | Carrito: el botón - elimina el producto al llegar a 0 | `src/App.test.js` |
-| 49 | Estado | Carrito: Vaciar carrito deja el carrito vacío | `src/App.test.js` |
-| 50 | Estado | Carrito: Eliminar quita el producto | `src/App.test.js` |
-| 51 | Vista | Admin: el dashboard muestra los KPIs  | `src/Admin.test.js` |
-| 52 | Vista | Admin: el dashboard muestra los enlaces de gestión y tienda | `src/Admin.test.js` |
-| 53 | CRUD | Admin: lista los 14 productos en la tabla | `src/Admin.test.js` |
-| 54 | CRUD | Admin: sin código ni nombre muestra error | `src/Admin.test.js` |
-| 55 | CRUD | Admin: crea un producto nuevo | `src/Admin.test.js` |
-| 56 | CRUD | Admin: actualiza un producto si el código ya existe | `src/Admin.test.js` |
-| 57 | CRUD | Admin: elimina un producto | `src/Admin.test.js` |
-| 58 | CRUD | Admin: restablece los productos originales | `src/Admin.test.js` |
+La suite cubre 87 casos organizados por archivo:
 
-Total: **58 tests**.
+| Archivo | Casos | Cobertura |
+|---|---:|---|
+| `src/App.test.js` | 9 | Rutas, catálogo, detalle de producto y carrito |
+| `src/Admin.test.js` | 7 | Panel y operaciones CRUD de productos |
+| `src/CarritoProvider.test.js` | 2 | Cantidades y total del carrito |
+| `src/Auth.test.js` | 9 | Login, registro y errores devueltos por el backend |
+| `src/Checkout.test.js` | 5 | Validaciones del formulario, compra y errores del backend |
+| `src/CategoriasOfertas.test.js` | 6 | Categorías y ofertas |
+| `src/Contacto.test.js` | 2 | Validación y envío de contacto |
+| `src/Navbar.test.js` | 6 | Navegación, sesión y contador del carrito |
+| `src/Paneles.test.js` | 7 | Paneles de administración, operación y reparto |
+| `src/PedidosUsuarios.test.js` | 12 | Pedidos, repartidores y usuarios |
+| `src/Personal.test.js` | 1 | Redirección al login |
+| `src/ProductoCard.test.js` | 5 | Datos, precio, stock y acciones de producto |
+| `src/ProductoService.test.js` | 13 | Catálogo local y errores de validación del API |
+| `src/utils/mensajeErrorApi.test.js` | 3 | Errores simples, múltiples y respuestas antiguas |
 
+Total: **87 tests**.
 ## Cobertura de código
 
 Se mide con `karma-coverage` (Istanbul). `npm test` ahora genera el reporte al final:
@@ -125,7 +93,7 @@ npm test
 - Resumen y tabla por archivo: aparecen en la consola.
 - Reporte navegable: abrir `coverage/index.html` en el navegador.
 
-> Cobertura actual: ~91 % de statements y ~92 % de funciones. Los archivos con menor cobertura son `Info.jsx` (Blog y Nosotros sin tests) y `Checkout.jsx` (páginas de pago correcto/error).
+> Última ejecución: 71.55 % de statements, 64.56 % de branches, 68.72 % de funciones y 72.16 % de líneas. Falta cobertura principalmente en `Info.jsx`, `AdminSistema.jsx`, `MisCompras.jsx` y `Vendedor.jsx`.
 
 ## Otros comandos
 
@@ -137,12 +105,8 @@ npm run lint
 
 ## Si algo falla
 
-- **`No binary for ChromeHeadless browser`**: falta instalar Chrome. Se arregla con `npm install -D puppeteer` y agregando al inicio de `karma.conf.cjs`:
-  ```js
-  process.env.CHROME_BIN = require('puppeteer').executablePath()
-  ```
-
-- **`Cannot find module '@testing-library/dom'`**: hay que instalarlo aparte, no viene con `@testing-library/react` en su versión 16:
+- **`Cannot start ChromeHeadless`**: instala Chrome y define su ruta antes de correr Karma. En PowerShell:
   ```powershell
-  npm install -D @testing-library/dom
+  $env:CHROME_BIN = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+  npm test
   ```

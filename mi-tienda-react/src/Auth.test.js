@@ -57,6 +57,22 @@ describe('Formulario de Login', () => {
     expect(await screen.findByText('PAGINA INICIO')).not.toBeNull()
     expect(JSON.parse(localStorage.getItem(CLAVE_SESION)).correo).toBe('jose@correo.cl')
   })
+
+  it('deberia mostrar el mensaje de validacion que devuelve el backend', async () => {
+    simularFetch({
+      status: 400,
+      error: 'El correo electrónico es obligatorio',
+      detalles: [{ campo: 'email', mensaje: 'El correo electrónico es obligatorio' }],
+    }, { ok: false, status: 400 })
+    montar('/login', <Login />)
+
+    escribir('Correo', 'jose@correo.cl')
+    escribir('Contraseña', 'abc12345')
+    fireEvent.click(screen.getByRole('button', { name: /ingresar/i }))
+
+    expect(await screen.findByText('El correo electrónico es obligatorio')).not.toBeNull()
+    expect(localStorage.getItem(CLAVE_SESION)).toBeNull()
+  })
 })
 
 describe('Formulario de Registro', () => {
@@ -116,5 +132,18 @@ describe('Formulario de Registro', () => {
 
     expect(await screen.findByText('PAGINA INICIO')).not.toBeNull()
     expect(JSON.parse(localStorage.getItem(CLAVE_SESION)).nombre).toBe('Jose Perez')
+  })
+
+  it('deberia mostrar el motivo que devuelve el backend cuando el correo ya existe', async () => {
+    simularFetch({
+      status: 409,
+      error: 'Ya existe una cuenta con ese correo',
+    }, { ok: false, status: 409 })
+    montar('/registro', <Registro />)
+
+    llenar(valido)
+
+    expect(await screen.findByText('Ya existe una cuenta con ese correo')).not.toBeNull()
+    expect(localStorage.getItem(CLAVE_SESION)).toBeNull()
   })
 })

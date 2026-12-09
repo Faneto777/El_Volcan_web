@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { RUTA_INICIO_POR_ROL, SESION_PERSONAL_POR_ROL } from '../services/sesion'
+import { mensajeErrorApi } from '../utils/mensajeErrorApi'
 
 const CLAVE_SESION = 'elvolcan_usuario'
 const CLAVE_SESION_PERSONAL = 'elvolcan_sesion_personal'
@@ -40,7 +41,8 @@ export function Login() {
       })
 
       if (!respuesta.ok) {
-        throw new Error('Credenciales invalidas')
+        setError(await mensajeErrorApi(respuesta, 'Correo o contraseña incorrectos.'))
+        return
       }
 
       const datos = await respuesta.json()
@@ -70,8 +72,8 @@ export function Login() {
       }
 
       navigate(RUTA_INICIO_POR_ROL[rol] ?? '/')
-    } catch (err) {
-      setError('Correo o contraseña incorrectos.')
+    } catch {
+      setError('No se pudo conectar con el servidor. Inténtalo nuevamente.')
     }
   }
 
@@ -136,8 +138,8 @@ export function Registro() {
       })
 
       if (!respuesta.ok) {
-        const datos = await respuesta.json().catch(() => null)
-        throw new Error(datos?.detail || datos?.message || 'No se pudo crear la cuenta')
+        setError(await mensajeErrorApi(respuesta, 'No se pudo crear la cuenta.'))
+        return
       }
 
       const datos = await respuesta.json()
@@ -152,8 +154,8 @@ export function Registro() {
       )
       localStorage.removeItem(CLAVE_SESION_PERSONAL)
       navigate('/')
-    } catch (err) {
-      setError('Correo o contraseña incorrectos.')
+    } catch {
+      setError('No se pudo conectar con el servidor. Inténtalo nuevamente.')
     }
   }
 

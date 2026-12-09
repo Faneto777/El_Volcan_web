@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { mensajeErrorApi } from '../utils/mensajeErrorApi'
 
 export const BASE_URL = import.meta.env?.BASE_URL ?? '/'
 
@@ -103,8 +104,7 @@ export async function crearBoletaDesdeApi(items) {
       throw new Error('Tu sesión venció. Vuelve a iniciar sesión.')
     }
 
-    const datos = await respuesta.json().catch(() => null)
-    throw new Error(datos?.detail || datos?.message || 'No se pudo crear la boleta')
+    throw new Error(await mensajeErrorApi(respuesta, 'No se pudo crear la boleta.'))
   }
 
   return respuesta.json()
@@ -164,7 +164,7 @@ async function solicitudProducto(ruta, opciones = {}) {
     if (respuesta.status === 403) {
       throw new Error('Tu cuenta no tiene permiso para administrar productos.')
     }
-    throw new Error('No se pudo completar la operación')
+    throw new Error(await mensajeErrorApi(respuesta, 'No se pudo completar la operación.'))
   }
 
   if (respuesta.status === 204) return null

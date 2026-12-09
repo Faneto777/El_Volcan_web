@@ -1,7 +1,7 @@
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import CarritoProvider from './context/CarritoProvider'
-import { Checkout } from './pages/Checkout'
+import { Checkout, PagoError } from './pages/Checkout'
 import { simularFetch } from './test/fetchMock'
 
 const CLAVE_CARRITO = 'elvolcan_react_carrito'
@@ -21,7 +21,7 @@ const montar = () =>
         <Routes>
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/pago-correcto" element={<p>PAGO CORRECTO</p>} />
-          <Route path="/pago-error" element={<p>PAGO ERROR</p>} />
+          <Route path="/pago-error" element={<PagoError />} />
         </Routes>
       </CarritoProvider>
     </MemoryRouter>
@@ -85,5 +85,27 @@ describe('Checkout', () => {
 
     expect(await screen.findByText('PAGO CORRECTO')).not.toBeNull()
     expect(JSON.parse(localStorage.getItem(CLAVE_CARRITO))).toEqual([])
+  })
+
+  it('deberia mostrar los errores por campo que devuelve el backend al crear la boleta', async () => {
+    simularFetch({
+      status: 400,
+      error: 'Revisa los campos indicados y vuelve a intentarlo',
+      detalles: [
+        { campo: 'items[0].cantidad', mensaje: 'La cantidad debe ser un número mayor que cero' },
+        { campo: 'items[0].productoId', mensaje: 'El identificador del producto es obligatorio' },
+      ],
+    }, { ok: false, status: 400 })
+    localStorage.setItem(CLAVE_CARRITO, JSON.stringify([itemEjemplo]))
+    montar()
+
+    escribir('Nombre*', 'Jose')
+    escribir('Apellidos*', 'Perez')
+    escribir('Correo*', 'jose@correo.cl')
+    escribir('Calle*', 'Los Crisantemos 123')
+    fireEvent.click(screen.getByRole('button', { name: /pagar ahora/i }))
+
+    expect(await screen.findByText(/items\[0\]\.cantidad: La cantidad debe ser un número mayor que cero/)).not.toBeNull()
+    expect(screen.getByText(/items\[0\]\.productoId: El identificador del producto es obligatorio/)).not.toBeNull()
   })
 })

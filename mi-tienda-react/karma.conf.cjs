@@ -17,6 +17,7 @@ const pluginCobertura = {
       const { code, map } = await esbuild.transform(original, {
         loader: 'jsx',
         jsx: 'automatic',
+        target: 'esnext',
         sourcemap: 'external',
         sourcefile: args.path,
       })
@@ -45,6 +46,7 @@ module.exports = function (config) {
     esbuild: {
       bundle: true,
       jsx: 'automatic',
+      target: 'esnext',
       loader: {
         '.js': 'jsx',
         '.jsx': 'jsx'

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useCarrito } from '../context/useCarrito'
 import { crearBoletaDesdeApi } from '../services/productoService'
 import { formatearPrecio } from '../utils/formato'
@@ -50,8 +50,7 @@ export function Checkout() {
         state: { total: boleta.total, form, nro, boleta },
       })
     } catch (err) {
-      setError(err.message)
-      navigate('/pago-error')
+      navigate('/pago-error', { state: { error: err.message } })
     }
   }
 
@@ -140,12 +139,16 @@ export function PagoCorrecto() {
 }
 
 export function PagoError() {
+  const location = useLocation()
+
   return (
     <main>
       <section>
         <div className="container text-center">
           <h1 className="titulo-seccion">❌ No se pudo realizar el pago</h1>
-          <p className="descripcion-seccion">Inténtalo nuevamente o revisa los datos de entrega.</p>
+          <p className="descripcion-seccion">
+            {location.state?.error || 'Inténtalo nuevamente o revisa los datos de entrega.'}
+          </p>
           <Link className="boton" to="/checkout">Volver a realizar el pago</Link>
         </div>
       </section>

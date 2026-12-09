@@ -6,7 +6,9 @@ import {
   actualizarProducto,
   eliminarProducto,
   restablecerProductos,
+  crearProductoApi,
 } from './services/productoService'
+import { simularFetch } from './test/fetchMock'
 
 const CLAVE = 'elvolcan_react_productos_v3'
 
@@ -96,5 +98,27 @@ describe('Pruebas de productoService', () => {
 
     expect(obtenerProductos().length).toBe(14)
     expect(obtenerProductoPorId('CL001')).not.toBeNull()
+  })
+})
+
+describe('Errores de validación del API de productos', () => {
+  beforeEach(() => {
+    localStorage.clear()
+  })
+
+  it('deberia mostrar el mensaje de validación enviado por el backend', async () => {
+    simularFetch({
+      status: 400,
+      error: 'El precio no puede ser negativo',
+      detalles: [{ campo: 'precio', mensaje: 'El precio no puede ser negativo' }],
+    }, { ok: false, status: 400 })
+
+    await expectAsync(crearProductoApi({
+      id: 'XX001',
+      nombre: 'Producto de prueba',
+      precio: -1,
+      stock: 1,
+      categoria: 'cilindros',
+    })).toBeRejectedWithError('El precio no puede ser negativo')
   })
 })
